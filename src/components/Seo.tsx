@@ -14,6 +14,8 @@ function dadosEstruturados() {
     description: seo.descricao,
     url: absoluto("/"),
     image: absoluto(seo.imagem),
+    logo: absoluto("/apple-touch-icon.png"),
+    areaServed: ["Ibiá", "Araxá", "Patrocínio", "Campos Altos", "Triângulo Mineiro"],
     telephone: rodape.contatos
       .filter((c) => c.rotulo === "WhatsApp" || c.rotulo === "Telefone")
       .map((c) => `+55 ${c.valor.replace(/[()]/g, "")}`),
@@ -50,7 +52,16 @@ function dadosEstruturados() {
     })),
   };
 
-  return [negocio, faq];
+  // Ajuda o Google a mostrar "Rancho Tim" como nome do site nos resultados
+  const site = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Rancho Tim",
+    url: absoluto("/"),
+    inLanguage: "pt-BR",
+  };
+
+  return [site, negocio, faq];
 }
 
 export function Seo() {
