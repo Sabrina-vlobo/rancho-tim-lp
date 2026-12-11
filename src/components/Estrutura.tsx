@@ -28,7 +28,7 @@ const f = (foto: StaticImageData, alt: string): Midia => ({ tipo: "foto", foto, 
 const v = (nome: string, alt: string): Midia => ({
   tipo: "video",
   src: `/videos/${nome}.mp4`,
-  capa: `/videos/${nome}-capa.jpg`,
+  capa: `/videos/${nome}-capa.webp`,
   alt,
 });
 
@@ -105,6 +105,9 @@ function Camas({ itens }: { itens: string[] }) {
 function Video({ m, ativo }: { m: Extract<Midia, { tipo: "video" }>; ativo: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [visivel, setVisivel] = useState(false);
+  // A capa só é baixada quando o vídeo chega perto da tela (o vídeo do
+  // desktop fica escondido no celular e não deve gastar dados)
+  const [perto, setPerto] = useState(false);
   const [pausado, setPausado] = useState(false);
   const [tocando, setTocando] = useState(false);
 
@@ -112,8 +115,13 @@ function Video({ m, ativo }: { m: Extract<Midia, { tipo: "video" }>; ativo: bool
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPausado(true);
     const el = ref.current!;
     const io = new IntersectionObserver(([e]) => setVisivel(e.isIntersecting), { threshold: 0.4 });
+    const capa = new IntersectionObserver(([e]) => e.isIntersecting && setPerto(true), { rootMargin: "400px" });
     io.observe(el);
-    return () => io.disconnect();
+    capa.observe(el);
+    return () => {
+      io.disconnect();
+      capa.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -127,7 +135,7 @@ function Video({ m, ativo }: { m: Extract<Midia, { tipo: "video" }>; ativo: bool
       <video
         ref={ref}
         src={m.src}
-        poster={m.capa}
+        poster={perto ? m.capa : undefined}
         muted
         loop
         playsInline
@@ -135,7 +143,7 @@ function Video({ m, ativo }: { m: Extract<Midia, { tipo: "video" }>; ativo: bool
         aria-label={m.alt}
         onPlay={() => setTocando(true)}
         onPause={() => setTocando(false)}
-        className="absolute inset-0 size-full object-cover"
+        className="absolute inset-0 size-full bg-escuro-2 object-cover"
       />
       <button
         type="button"

@@ -144,13 +144,26 @@ O que já está configurado para a Cloudflare:
 
 ## Checklist antes de publicar
 
-- [ ] Domínio definido e cadastrado em `NEXT_PUBLIC_SITE_URL`
-- [ ] `NEXT_PUBLIC_INDEXAR=true` só na Cloudflare
+**No painel da Cloudflare (Pages)**
+
+- [ ] Variáveis de produção: `NEXT_PUBLIC_SITE_URL=https://ranchotim.com.br` e `NEXT_PUBLIC_INDEXAR=true` (só em **Production**, nunca em Preview)
+- [ ] Domínio ligado em **Custom domains**: `ranchotim.com.br` e `www.ranchotim.com.br`
+- [ ] `www` redirecionando para sem `www` (301): **Rules → Redirect Rules**, ou um registro `www` + **Bulk Redirects**. Assim o Google vê um endereço só
+- [ ] **SSL/TLS** em *Full (strict)* e **Always Use HTTPS** ligado
+- [ ] **Rocket Loader** desligado (atrapalha o JavaScript do Next e as animações)
+- [ ] Opcional: **Web Analytics** da Cloudflare (gratuito, sem cookies e sem aviso de LGPD)
+
+**Depois de no ar**
+
+- [ ] Abrir `https://ranchotim.com.br/robots.txt` e conferir `Allow: /` e o link do sitemap
+- [ ] Conferir que `https://<projeto>.pages.dev` responde com `X-Robots-Tag: noindex` (não pode concorrer com o domínio)
 - [ ] Pino do mapa conferido (abrir o site e checar se cai no rancho)
 - [ ] Testar o link no WhatsApp: título, descrição e foto aparecem na prévia
-- [ ] Depois de no ar: cadastrar o site no [Google Search Console](https://search.google.com/search-console) e enviar o `sitemap.xml`
-- [ ] Criar ou atualizar o Perfil da Empresa no Google (Google Maps) com o link do site. É o que mais traz gente que busca "rancho em Ibiá"
+- [ ] Cadastrar o domínio no [Google Search Console](https://search.google.com/search-console) (verificação por DNS: como o domínio está na Cloudflare, ela cria o registro sozinha) e enviar `sitemap.xml`
+- [ ] No Search Console, **Inspeção de URL → Solicitar indexação** da página inicial
+- [ ] Criar ou atualizar o **Perfil da Empresa no Google** (Google Maps) com o link do site, fotos e categoria "Espaço para eventos". É o que mais traz gente que busca "rancho em Ibiá"
 - [ ] Conferir no [Rich Results Test](https://search.google.com/test/rich-results) se os dados estruturados foram lidos
+- [ ] Colocar o link do site na bio do Instagram @ranchotim.oficial
 
 ---
 
@@ -159,8 +172,10 @@ O que já está configurado para a Cloudflare:
 **SEO**
 
 - Título e descrição com as palavras que as pessoas buscam ("rancho para alugar em Ibiá - MG", festas, day use, piscina)
+- Título principal (h1) começa com "Rancho Tim, rancho para alugar em Ibiá - MG", lido só pelo Google e por leitores de tela (`hero.tituloSeo` em `site.ts`)
 - Open Graph e Twitter Card (prévia com foto ao compartilhar)
-- Dados estruturados schema.org: `LocalBusiness` + `EventVenue` (endereço, telefones, capacidade, comodidades, Instagram, pagamento) e `FAQPage` com as dúvidas
+- Dados estruturados schema.org: `WebSite` (nome do site nos resultados), `LocalBusiness` + `EventVenue` (endereço, telefones, logo, região atendida, capacidade, comodidades, Instagram, pagamento) e `FAQPage` com as dúvidas
+- `favicon.ico` na raiz (o Google usa o ícone ao lado do resultado)
 - `lang="pt-BR"`, link canônico, `robots.txt`, `sitemap.xml` e `theme-color`
 - Todas as fotos com texto alternativo
 
@@ -172,20 +187,23 @@ O que já está configurado para a Cloudflare:
 - Fontes com `font-display: swap` e só os caracteres usados
 - Rolagem suave liga só depois que a página termina de carregar
 - Mapa do Google carrega só quando chega perto da tela
+- Vídeos dos ambientes: 960 px, sem áudio, ~4,5 MB cada, `preload="none"`. Só tocam com a aba aberta e visível; a capa (WebP) só baixa perto da tela
+- Cabeçalhos na Cloudflare: cache longo para arquivos com hash, HSTS e segurança básica
 - Com "reduzir movimento" ligado no aparelho, as animações viram transições simples
 
-**Lighthouse** (build final, servido localmente):
+**Lighthouse** (build oficial, servido com compressão como na Cloudflare):
 
 | | Performance | Acessibilidade | Boas práticas | SEO |
 | --- | --- | --- | --- | --- |
-| Celular | 93 | 100 | 100 | 100* |
-| Desktop | 100 | 100 | 100 | 100* |
+| Celular | 80 a 92 | 100 | 100 | 100 |
+| Desktop | 100 | 100 | 100 | 100 |
 
-\* SEO 100 com as variáveis de publicação. No link de teste fica 66, porque o bloqueio do Google é proposital.
+No celular, o maior carregamento visível (LCP) fica abaixo de 1 s e a página inteira pesa cerca de 615 KB. A nota varia por causa do tempo de execução do JavaScript (React + GSAP das animações), que é o custo das animações de rolagem.
 
 ---
 
 ## Pendências de conteúdo
 
-- Fotos que faltam: suítes, salões montados para festa e foto aérea em alta resolução (a atual tem 1044 px de largura)
+- Fotos melhores das suítes (camas arrumadas) e da piscina sem a lona; foto do salão 2 com o piso limpo (`salao-2.jpg` já está na pasta, sem uso)
+- Salões montados para festa e foto aérea em alta resolução (a atual tem 1044 px de largura)
 - As fotos do chalé (`cozinha.jpg` e `chale.jpg`) são do lote antigo

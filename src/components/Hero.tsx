@@ -217,6 +217,8 @@ export function Hero() {
             className="hero-in titulo text-[clamp(2.5rem,6.3vw,5.75rem)] leading-[0.98]"
             style={atraso(120)}
           >
+            {/* Lido pelo Google e por leitores de tela; não aparece na tela */}
+            <span className="sr-only">{hero.tituloSeo} </span>
             {hero.titulo[0]}
             <br />
             {hero.titulo[1]}

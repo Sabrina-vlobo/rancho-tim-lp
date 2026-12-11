@@ -49,6 +49,8 @@ export const menu = [
 
 export const hero = {
   titulo: ["O rancho inteiro", "é da sua turma."],
+  // Começo do título principal (h1) que só o Google e leitores de tela leem
+  tituloSeo: "Rancho Tim, rancho para alugar em Ibiá - MG:",
   subtitulo:
     "Piscina, fogão a lenha e espaço de sobra para festa ou descanso, a 7 km de Ibiá.",
 };
@@ -218,7 +220,7 @@ export const publicacao = {
 export const seo = {
   titulo: "Rancho Tim | Rancho para alugar em Ibiá - MG",
   descricao:
-    "Rancho para festas, fim de semana e day use a 7 km de Ibiá - MG. Piscina, 2 salões, fogão a lenha e 3 suítes. Aceita pet e som liberado. Consulte datas no WhatsApp.",
+    "Rancho para festas, fim de semana e day use a 7 km de Ibiá - MG. Piscina, 2 salões, fogão a lenha e 3 suítes. Pet e som liberados.",
   // Imagem que aparece quando o link é compartilhado (WhatsApp, Instagram...)
   imagem: "/images/og.jpg",
   imagemAlt: "Vista aérea do Rancho Tim ao pôr do sol, em Ibiá - MG",
