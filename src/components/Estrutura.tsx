@@ -1,39 +1,75 @@
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { ArrowRight, ArrowUpRight, Bed } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowUpRight, Bed, Pause, Play } from "@phosphor-icons/react/dist/ssr";
 import { Reveal, container } from "./ui";
 import { estrutura, links } from "@/lib/site";
 import salao from "@/images/salao-eventos.jpg";
 import pista from "@/images/pista-de-danca.jpg";
+import churrasqueiraSalao from "@/images/churrasqueira-salao-2.jpg";
+import salaoExterno from "@/images/salao-externo.jpg";
 import cozinha from "@/images/cozinha.jpg";
 import chale from "@/images/chale.jpg";
+import ducha from "@/images/ducha-externa.jpg";
+import descanso from "@/images/espaco-descanso.jpg";
+import suite from "@/images/suite.jpg";
+import quarto from "@/images/quarto.jpg";
 import piscina from "@/images/piscina.jpg";
+import piscinaGramado from "@/images/piscina-gramado.jpg";
 import playground from "@/images/playground-areia.jpg";
+import areaExterna from "@/images/area-externa.jpg";
 
-type Foto = { foto: StaticImageData; alt: string };
+// Fotos ficam em src/images (o build gera as versões WebP).
+// Vídeos ficam em public/videos, já comprimidos (960px, sem áudio).
+type Midia =
+  | { tipo: "foto"; foto: StaticImageData; alt: string }
+  | { tipo: "video"; src: string; capa: string; alt: string };
 
-// Resumo de uma linha e fotos de cada ambiente, na mesma ordem de site.ts
-const extras: { resumo: string; fotos: Foto[] }[] = [
+const f = (foto: StaticImageData, alt: string): Midia => ({ tipo: "foto", foto, alt });
+const v = (nome: string, alt: string): Midia => ({
+  tipo: "video",
+  src: `/videos/${nome}.mp4`,
+  capa: `/videos/${nome}-capa.jpg`,
+  alt,
+});
+
+// Resumo de uma linha e mídias de cada ambiente, na mesma ordem de site.ts.
+// A primeira mídia fica grande; as outras vão para a coluna da direita
+// (no desktop) ou para o carrossel (no celular).
+const extras: { resumo: string; midias: Midia[] }[] = [
   {
     resumo: "Para mais de 1.000 pessoas",
-    fotos: [
-      { foto: salao, alt: "Salão de eventos montado com mesas e cadeiras brancas, aberto para a piscina" },
-      { foto: pista, alt: "Salão de festas com pista de dança iluminada, palco e caixas de som" },
+    midias: [
+      v("tour-saloes", "Vídeo percorrendo os salões de festa do Rancho Tim"),
+      f(salao, "Salão de eventos montado com mesas e cadeiras brancas, aberto para a piscina"),
+      f(pista, "Salão de festas com pista de dança iluminada, palco e caixas de som"),
+      f(churrasqueiraSalao, "Cozinha do salão com churrasqueira e fogão a lenha de tijolinho, bancada de granito e geladeira"),
+      f(salaoExterno, "Salão de madeira com janelas de vidro, visto de fora, com o pátio de cascalho"),
     ],
   },
   {
     resumo: "Cozinha equipada para 30 pessoas",
-    fotos: [
-      { foto: cozinha, alt: "Cozinha do chalé com fogão a lenha, churrasqueira e azulejos decorados" },
-      { foto: chale, alt: "Chalé rústico do Rancho Tim, com varanda e mesa de madeira" },
+    midias: [
+      v("tour-chale", "Vídeo percorrendo o chalé rústico, a cozinha, a varanda e o playground"),
+      f(chale, "Chalé rústico do Rancho Tim, com varanda e mesa de madeira"),
+      f(cozinha, "Cozinha do chalé com fogão a lenha, churrasqueira e azulejos decorados"),
+      f(ducha, "Ducha na área externa do chalé, com vista para as árvores e o campo"),
+      f(descanso, "Varanda envidraçada do chalé com sofás vermelhos"),
     ],
   },
-  { resumo: "8 camas e colchões extras", fotos: [] },
+  {
+    resumo: "8 camas e colchões extras",
+    midias: [
+      f(suite, "Suíte com camas de solteiro e banheiro"),
+      f(quarto, "Suíte com cama de casal e duas camas de solteiro de madeira"),
+    ],
+  },
   {
     resumo: "Piscina de 28.000 litros",
-    fotos: [
-      { foto: piscina, alt: "Piscina do Rancho Tim com palmeiras e a casa ao fundo" },
-      { foto: playground, alt: "Playground infantil com areia, balanço, gangorra e gira-gira" },
+    midias: [
+      f(piscinaGramado, "Gramado ao lado da piscina, com o salão e as árvores ao fundo"),
+      f(piscina, "Piscina do Rancho Tim com palmeiras e a casa ao fundo"),
+      f(playground, "Playground infantil com areia, balanço, gangorra e gira-gira"),
+      f(areaExterna, "Árvores grandes fazendo sombra no pátio, ao lado do salão"),
     ],
   },
 ];
@@ -44,30 +80,107 @@ const dividir = (item: string) => {
   return [nome.trim(), resto.join(":").trim()] as const;
 };
 
-function Suites({ itens }: { itens: string[] }) {
+// Lista curta das camas (aparece embaixo das fotos das suítes)
+function Camas({ itens }: { itens: string[] }) {
   return (
-    <div className="moldura flex flex-col bg-salvia p-4 sm:p-6 lg:h-full lg:p-8">
-      <ul className="grid flex-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        {itens.slice(0, 3).map((item) => {
-          const [nome, camas] = dividir(item);
-          const casal = /casal/.test(camas);
-          return (
-            <li key={item} className="flex flex-col rounded-[14px] bg-fundo p-5 sm:min-h-[240px] sm:p-6">
-              <span className="titulo-p text-[22px] text-titulo lg:text-[26px]">{nome}</span>
-              <span aria-hidden="true" className="mt-4 flex items-end gap-2 text-titulo sm:mt-auto">
-                {casal && <Bed weight="duotone" className="size-[52px] lg:size-[76px]" />}
-                <Bed weight="light" className="size-10 lg:size-[58px]" />
-                <Bed weight="light" className="size-10 lg:size-[58px]" />
-              </span>
-              <span className="mt-3 text-[16px] leading-snug text-texto-suave first-letter:uppercase lg:text-[17px]">{camas}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {itens[3] && (
-        <p className="mt-5 text-[16px] text-titulo sm:mt-6">
-          <strong className="font-semibold">{dividir(itens[3])[0]}:</strong> {dividir(itens[3])[1]}
-        </p>
+    <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      {itens.map((item) => {
+        const [nome, camas] = dividir(item);
+        return (
+          <li key={item} className="flex items-start gap-3 text-[17px] leading-snug md:text-lg">
+            <Bed size={24} weight="duotone" aria-hidden="true" className="mt-0.5 shrink-0 text-titulo" />
+            <span className="text-texto-suave">
+              <strong className="font-semibold text-titulo">{nome}:</strong> {camas}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// Vídeo mudo em loop. Só toca quando o ambiente está escolhido e o vídeo
+// aparece na tela; fora disso fica parado (economiza bateria e dados).
+// Tem botão de pausar. Com "reduzir movimento" ligado, começa parado.
+function Video({ m, ativo }: { m: Extract<Midia, { tipo: "video" }>; ativo: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [visivel, setVisivel] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const [tocando, setTocando] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPausado(true);
+    const el = ref.current!;
+    const io = new IntersectionObserver(([e]) => setVisivel(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current!;
+    if (ativo && visivel && !pausado) el.play().catch(() => setPausado(true));
+    else el.pause();
+  }, [ativo, visivel, pausado]);
+
+  return (
+    <>
+      <video
+        ref={ref}
+        src={m.src}
+        poster={m.capa}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={m.alt}
+        onPlay={() => setTocando(true)}
+        onPause={() => setTocando(false)}
+        className="absolute inset-0 size-full object-cover"
+      />
+      <button
+        type="button"
+        onClick={() => setPausado((p) => !p)}
+        aria-label={tocando ? "Pausar vídeo" : "Tocar vídeo"}
+        tabIndex={ativo ? 0 : -1}
+        className="absolute bottom-3 left-3 z-10 grid size-11 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-[background-color,scale] duration-150 hover:bg-black/60 active:scale-95"
+      >
+        {tocando ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
+      </button>
+    </>
+  );
+}
+
+function MidiaItem({ m, ativo, sizes }: { m: Midia; ativo: boolean; sizes: string }) {
+  if (m.tipo === "video") return <Video m={m} ativo={ativo} />;
+  return <Image src={m.foto} alt={ativo ? m.alt : ""} fill sizes={sizes} className="object-cover" />;
+}
+
+// Desktop: a primeira mídia fica grande. Com até 2 extras, elas vão para a
+// coluna da direita; com 3 ou mais, viram uma fileira embaixo.
+function GradeDesktop({ midias, ativo }: { midias: Midia[]; ativo: boolean }) {
+  const [principal, ...resto] = midias;
+  const fileira = resto.length >= 3;
+  const largura = fileira ? Math.round(36 / resto.length) : 23;
+  return (
+    <div
+      className={`grid h-full gap-4 ${
+        fileira ? "grid-rows-[minmax(0,1.7fr)_minmax(0,1fr)]" : resto.length ? "grid-cols-[1.45fr_1fr]" : ""
+      }`}
+    >
+      <div className="moldura relative min-h-0">
+        <MidiaItem m={principal} ativo={ativo} sizes={`(min-width: 1024px) ${fileira ? 40 : 34}vw, 0px`} />
+      </div>
+      {resto.length > 0 && (
+        <div
+          className="grid min-h-0 gap-4"
+          style={fileira ? { gridTemplateColumns: `repeat(${resto.length}, minmax(0, 1fr))` } : { gridAutoRows: "minmax(0, 1fr)" }}
+        >
+          {resto.map((m) => (
+            <div key={m.alt} className="moldura relative min-h-0">
+              <MidiaItem m={m} ativo={ativo} sizes={`(min-width: 1024px) ${largura}vw, 0px`} />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -194,55 +307,31 @@ export function Estrutura() {
                   aria-hidden={i !== ativo}
                   className="camada-ambiente absolute inset-0"
                 >
-                  {extras[i].fotos.length > 0 ? (
-                    <div className="grid h-full grid-cols-[1.45fr_1fr] gap-4">
-                      {extras[i].fotos.map((f, j) => (
-                        <div key={f.alt} className="moldura relative h-full">
-                          <Image
-                            src={f.foto}
-                            alt={i === ativo ? f.alt : ""}
-                            fill
-                            sizes={j === 0 ? "(min-width: 1024px) 34vw, 0px" : "(min-width: 1024px) 23vw, 0px"}
-                            className="object-cover"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Suites itens={amb.itens} />
-                  )}
+                  <GradeDesktop midias={extras[i].midias} ativo={i === ativo} />
                 </div>
               ))}
             </div>
 
             {/* Celular e tablet: só o ambiente escolhido, com fade suave */}
             <div key={ativo} className="painel-ambiente lg:hidden">
-              {extra.fotos.length > 0 ? (
-                <div className="trilho -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:-mx-12 md:scroll-px-12 md:px-12">
-                  {extra.fotos.map((f) => (
-                    <div
-                      key={f.alt}
-                      className="moldura relative aspect-[4/3] w-[86%] shrink-0 snap-start sm:w-[62%]"
-                    >
-                      <Image
-                        src={f.foto}
-                        alt={f.alt}
-                        fill
-                        sizes="(min-width: 1024px) 0px, (min-width: 640px) 62vw, 86vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <Suites itens={atual.itens} />
-              )}
+              <div className="trilho -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 md:-mx-12 md:scroll-px-12 md:px-12">
+                {extra.midias.map((m) => (
+                  <div
+                    key={m.alt}
+                    className="moldura relative aspect-[4/3] w-[86%] shrink-0 snap-start sm:w-[62%]"
+                  >
+                    <MidiaItem m={m} ativo sizes="(min-width: 1024px) 0px, (min-width: 640px) 62vw, 86vw" />
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div key={`texto-${ativo}`} className="painel-texto mt-5 md:mt-9">
               {/* o nome e o resumo já aparecem no botão escolhido */}
               <h3 className="sr-only">{atual.titulo}</h3>
-              {extra.fotos.length > 0 && (
+              {atual.itens.length > 1 ? (
+                <Camas itens={atual.itens} />
+              ) : (
                 <p className="max-w-[38em] text-[17px] leading-[1.6] text-texto-suave md:text-lg">
                   {atual.itens[0]}
                 </p>
